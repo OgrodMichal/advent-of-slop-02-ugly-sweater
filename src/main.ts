@@ -85,7 +85,7 @@ const FLING: Game = {
   name: 'Paint Fling',
   icon: STAR,
   adds: 'Paint, filled in or splashed on',
-  how: 'This round paints your sweater, and takes as long as you like. Drag back from the slingshot and let go: the paint lands on the cross. FILL colours the whole part it hits (body, a sleeve, or the trim); SPLASH splats right where it lands, across parts. Tap a colour to load it. Keys: arrows aim, Space fires, F switches mode, C changes colour.',
+  how: 'This round paints your sweater, and takes as long as you like. Press anywhere, drag back as if pulling the slingshot, and let go: the paint lands on the cross. FILL colours the whole part it hits (body, a sleeve, or the trim); SPLASH splats right where it lands, across parts. Tap a colour to load it. Keys: arrows aim, Space fires, F switches mode, C changes colour.',
   play: async (canvas, results, _grow, skip) => {
     // The target in the game is the sweater itself, knitted with everything that is on it so far.
     const sweater = document.createElement('canvas');
@@ -266,7 +266,7 @@ const session = async (): Promise<void> => {
   grow();
   for (const [i, game] of playing.entries()) {
     const head = el('h2', 'stage-head', `${game === FLING ? 'Colour round' : `Game ${i + 1 - (byFling ? 1 : 0)} of ${playing.length - (byFling ? 1 : 0)}`}: ${game.name}`);
-    const stage = el('div', 'stage');
+    const stage = el('div', game === FLING ? 'stage roomy' : 'stage');
     const canvas = el('canvas');
     const over = el('div', 'over');
     const go = el('button', 'big', 'Start');

@@ -351,6 +351,11 @@ button:focus-visible,
   background: #111;
 }
 
+/* Painting has the window to itself, so its stage is as big as the window allows. */
+.stage.roomy {
+  width: min(100%, 620px, (100dvh - 10rem) * 420 / 520);
+}
+
 .stage canvas {
   display: block;
   width: 100%;

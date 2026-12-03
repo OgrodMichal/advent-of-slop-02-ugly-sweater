@@ -705,6 +705,7 @@ export const fling = (render: (painted: FlingResult) => CanvasImageSource): Play
   let t = 0;
   let wasDown = false;
   let armed = false;
+  let start = { x: 0, y: 0 };
   let pull: { x: number; y: number } | null = null;
   const keyAim = { x: 210, y: 230 };
   const shots: { to: { x: number; y: number }; age: number; color: string; mode: 'fill' | 'splash' }[] = [];
@@ -731,9 +732,11 @@ export const fling = (render: (painted: FlingResult) => CanvasImageSource): Play
         if (m !== undefined) mode = m.mode;
         if (sw >= 0) color = sw;
         armed = m === undefined && sw < 0;
+        // The pull is measured from wherever the finger went down, so there is room for it anywhere.
+        start = { x: input.x, y: input.y };
       }
       if (input.down && armed) {
-        const [dx, dy] = [sling.x - input.x, sling.y - input.y];
+        const [dx, dy] = [start.x - input.x, start.y - input.y];
         const d = Math.hypot(dx, dy);
         const len = Math.min(d, 100);
         pull = d > 8 ? { x: (dx / d) * len, y: (dy / d) * len } : null;
@@ -803,7 +806,7 @@ export const fling = (render: (painted: FlingResult) => CanvasImageSource): Play
       });
 
       // The slingshot: a forked branch, and the band pulled back to the hand.
-      const hand = pull === null ? sling : { x: sling.x - pull.x, y: sling.y - pull.y };
+      const hand = pull === null ? sling : { x: sling.x - pull.x * 0.6, y: sling.y - pull.y * 0.6 };
       g.strokeStyle = '#2a1a16';
       g.lineWidth = 8;
       g.beginPath();
