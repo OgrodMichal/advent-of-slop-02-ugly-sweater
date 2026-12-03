@@ -1,0 +1,494 @@
+/* Pixel art throughout: one chunky font, square corners, hard shadows, and pictures scaled up without smoothing. */
+:root {
+  --night: #14162e;
+  --ink: #0a0b1a;
+  --red: #c8102e;
+  --cream: #fff8ea;
+  --gold: #ffd400;
+  --px: 4px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--cream);
+  font: 1.05rem/1.4 'Pixelify Sans', ui-monospace, monospace;
+  /* The night sky: a tile of stars drawn in src/pixels.ts, four screen pixels to each of its own. */
+  background-color: var(--night);
+  background-size: 256px;
+  image-rendering: pixelated;
+}
+
+canvas {
+  image-rendering: pixelated;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 46rem);
+  margin: 0 auto;
+  padding: 3rem 1rem 2rem;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font: 700 clamp(1.9rem, 6.5vw, 3.2rem) / 1.05 'Pixelify Sans', monospace;
+  color: var(--gold);
+  text-shadow:
+    var(--px) var(--px) 0 var(--red),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--ink);
+}
+
+.lead {
+  margin: 0 auto 0.5rem;
+  max-width: 34rem;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+.swatch:focus-within {
+  outline: var(--px) solid #fff;
+  outline-offset: var(--px);
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.side .wool-row {
+  flex-direction: column;
+  margin-top: 0;
+}
+
+.side .wool {
+  flex: none;
+  width: 100%;
+}
+
+@media (max-width: 44rem) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tree {
+    max-width: 23rem;
+  }
+}
+
+/* The menu is one big tree, with the games hanging on it as baubles. Everything on it is sized from the tree. */
+.tree {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  background-size: 100% 100%;
+  container-type: inline-size;
+}
+
+.game-card {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  align-items: center;
+  width: 27cqw;
+  padding: 0;
+  translate: -50% -50%;
+  border: 0;
+  background: none;
+  color: #c9cde0;
+  font-size: max(0.62rem, 2.4cqw);
+  line-height: 1.1;
+}
+
+/* The ornament itself: sixteen pixels across, and grey until it is picked. */
+.orn {
+  width: 16cqw;
+  aspect-ratio: 1;
+  background: center / 100% 100% no-repeat;
+  filter: grayscale(1) brightness(0.75);
+}
+
+.tag {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5cqw 1.2cqw;
+  background: var(--ink);
+}
+
+.game-card .adds {
+  font-size: max(0.52rem, 1.9cqw);
+  opacity: 0.85;
+}
+
+.game-card[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.game-card[aria-pressed='true'] .orn {
+  filter: drop-shadow(var(--px) 0 0 var(--gold)) drop-shadow(calc(var(--px) * -1) 0 0 var(--gold)) drop-shadow(0 var(--px) 0 var(--gold))
+    drop-shadow(0 calc(var(--px) * -1) 0 var(--gold));
+}
+
+.game-card[aria-pressed='true'] .tag {
+  background: var(--gold);
+}
+
+.game-card:hover .orn {
+  translate: 0 var(--px);
+}
+
+.icon {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* The wool: a sweater in the colours picked, and the pickers. */
+.wool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.look {
+  width: 11rem;
+  border: var(--px) solid var(--cream);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+}
+
+.wool {
+  flex: 0 1 20rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wool legend {
+  margin: 0 auto 0.4rem;
+  font-weight: 700;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+}
+
+.tab {
+  flex: 1;
+  padding: 0.3rem 0.5rem;
+  border: var(--px) solid var(--cream);
+  background: transparent;
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.tab + .tab {
+  border-left: 0;
+}
+
+.tab[aria-pressed='true'] {
+  background: var(--cream);
+  color: var(--night);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.swatch {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: var(--px) solid var(--ink);
+  background: #3d4257;
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed='true'] {
+  border-color: #fff;
+  box-shadow: 0 0 0 var(--px) var(--gold);
+}
+
+/* The colour input fills its swatch; the stripes say "anything". */
+.swatch.own {
+  display: inline-block;
+  background: linear-gradient(90deg, #e4002b 0 25%, #ffd400 0 50%, #00a651 0 75%, #00b7eb 0);
+}
+
+.swatch.own input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch.own[aria-pressed='true'] input {
+  opacity: 1;
+  transform: scale(2);
+}
+
+.sling {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.7rem;
+}
+
+.sling .icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.sling[aria-pressed='true'] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+.sling[aria-pressed='true'] .icon {
+  filter: brightness(0);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  justify-content: center;
+  margin: 1.25rem 0;
+}
+
+.row.tight {
+  margin: 0.9rem 0 0;
+}
+
+.row[hidden] {
+  display: none;
+}
+
+.big,
+.plain {
+  padding: 0.6rem 1.2rem;
+  font-weight: 700;
+}
+
+.big {
+  border: var(--px) solid var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+}
+
+.big:active:not(:disabled) {
+  translate: var(--px) var(--px);
+  box-shadow: none;
+}
+
+.big:disabled,
+.plain:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.plain {
+  border: var(--px) solid var(--cream);
+  background: transparent;
+  color: var(--cream);
+}
+
+/* A game: the stage, and the sweater growing next to it. */
+.stage-head {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.play {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  /* As big as fits: 420 by 520, narrower on a phone, shorter on a low window. */
+  width: min(100%, 420px, (100dvh - var(--around, 12rem)) * 420 / 520);
+  border: var(--px) solid var(--cream);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+  overflow: hidden;
+  background: #111;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 420 / 520;
+  touch-action: none;
+  user-select: none;
+}
+
+.growing {
+  flex: 0 1 17rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.growing canvas {
+  display: block;
+  width: 100%;
+  border: var(--px) solid var(--cream);
+  box-shadow: var(--px) var(--px) 0 var(--ink);
+}
+
+.growing figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* On a phone the sweater sits above the game, small enough that both fit in the window. */
+@media (max-width: 44rem) {
+  .play {
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+    --around: 21rem;
+  }
+
+  .growing {
+    flex: none;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .growing canvas {
+    width: 7.5rem;
+  }
+}
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgb(20 22 46 / 0.94);
+  overflow-y: auto;
+}
+
+.over[hidden] {
+  display: none;
+}
+
+.over h3 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: var(--gold);
+  text-shadow: var(--px) var(--px) 0 var(--red);
+}
+
+.over p {
+  margin: 0;
+}
+
+.over .adds {
+  font-size: 0.9rem;
+  color: #c9cde0;
+}
+
+/* The finished sweater. */
+.sweater {
+  display: block;
+  width: min(100%, 34rem);
+  height: auto;
+  margin: 0.75rem auto 0;
+  border: var(--px) solid var(--cream);
+  box-shadow: calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--ink);
+}
+
+.notes {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding-left: 1.2rem;
+  text-align: left;
+}
+
+.notes li {
+  margin-bottom: 0.35rem;
+}
+
+/* The wall of sweaters. On a phone it is a strip under the menu; on a wide screen the sweaters hang in the
+   margins, left and right of the menu, and never under a button. */
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 0 1rem 2rem;
+  pointer-events: none;
+}
+
+.wall canvas {
+  width: 5.5rem;
+  height: auto;
+}
+
+@media (min-width: 64rem) {
+  .wall {
+    position: absolute;
+    inset: 3.5rem 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 46rem 1fr;
+    gap: 2rem 0;
+    align-items: center;
+    justify-items: center;
+    padding: 0;
+  }
+
+  .wall canvas {
+    width: min(12rem, 82%);
+  }
+
+  .wall canvas:nth-child(odd) {
+    grid-column: 1;
+  }
+
+  .wall canvas:nth-child(even) {
+    grid-column: 3;
+  }
+}
