@@ -60,7 +60,7 @@ const GAMES: readonly Game[] = [
     name: 'Sleigh Slalom',
     icon: MOTIFS[3]!,
     adds: 'Wobbly stitching',
-    how: 'Steer with the mouse, a finger or the arrow keys. Your line is stitched along the bottom of the sweater: left to right, back, and across again, ten seconds each. Paint puddles change the colour of the stitch from there on. Snowmen leave patches.',
+    how: 'Steer with the mouse, a finger or the arrow keys. Your line is stitched along the bottom of the sweater: left to right, back, and across again, ten seconds each. It starts red; paint puddles change its colour from there on. Snowmen leave patches.',
     play: async (canvas, results, grow, skip) => {
       const r = (results.race = await runGame(canvas, race, (now) => ((results.race = now), grow()), skip));
       return `${r.paints.length} splashes of paint, ${r.bumps} snowmen flattened.`;
@@ -115,14 +115,20 @@ const picked: Record<'body' | 'hem' | 'stitch' | 'slogan', string | null> = { bo
 let byFling = false;
 const UNDYED = '#cfc8b8';
 /** The colours as the knitting wants them. */
+/** What a part left on "?" gets: one colour each, rolled once, and rolled again only by its own "?". */
+const rolled = ((): Record<keyof typeof picked, string> => {
+  const [body, hem, stitch, slogan] = [...GARISH].sort(() => Math.random() - 0.5) as [string, string, string, string];
+  return { body, hem, stitch, slogan };
+})();
 const colours = (): { base: string | null; hem: string | null; stitch: string | null; plaque: string | null } => ({
-  base: byFling ? UNDYED : picked.body,
-  hem: picked.hem,
-  stitch: picked.stitch,
-  plaque: picked.slogan,
+  base: byFling ? UNDYED : (picked.body ?? rolled.body),
+  // A sweater that is going to be painted keeps its hem undyed too, unless a colour was picked for it.
+  hem: picked.hem ?? (byFling ? null : rolled.hem),
+  stitch: picked.stitch ?? rolled.stitch,
+  plaque: picked.slogan ?? rolled.slogan,
 });
 /** The basket of wool: decides every colour that nothing else decided. One per sweater, so the previews tell the truth. */
-let seed = Math.floor(Math.random() * 2 ** 31);
+const seed = Math.floor(Math.random() * 2 ** 31);
 
 /** Where the baubles hang on the tree, in percent of it: one under the star, then two, then two. */
 const HOOKS = [[50, 31], [35, 55], [65, 55], [26, 79], [74, 79]] as const;
@@ -209,8 +215,8 @@ const menu = (): void => {
     button.setAttribute('aria-label', label);
     if (color !== null) button.style.background = color;
     button.addEventListener('click', () => {
-      // Every roll of the dice is another basket.
-      if (color === null) seed = Math.floor(Math.random() * 2 ** 31);
+      // "?" rolls another colour for this part, and for this part only.
+      if (color === null) rolled[part] = GARISH.filter((c) => c !== rolled[part])[Math.floor(Math.random() * (GARISH.length - 1))]!;
       choose(color);
     });
     marks.push([button, () => !(part === 'body' && byFling) && picked[part] === color]);

@@ -49,7 +49,7 @@ export interface KnitOptions {
   caption?: boolean;
   /** The colour of the body. Without it, the basket decides. */
   base?: string | null;
-  /** The colour of hem, cuffs and collar, and of the stitching (the zigzag, and the sleigh's line until it meets paint). */
+  /** The colour of hem, cuffs and collar, and of the stitching (the zigzag at the yoke). */
   hem?: string | null;
   stitch?: string | null;
   /** The colour of the patch behind the slogan. */
@@ -66,15 +66,14 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
   const notes: string[] = [];
 
   // The wool. Body and hem are the colours that were picked, or the first out of the basket. Sleeves, trim and
-  // the zigzag each have their own place in the basket, so changing one colour never reshuffles the others.
-  // Only a zigzag that would vanish into the body takes the next colour along.
+  // the zigzag each have their own place in the basket, so changing one colour never changes another.
   const basket = [...GARISH].sort(() => rnd() - 0.5);
   const body = base ?? basket[0]!;
   // A sweater that goes to Paint Fling goes there undyed: what is not painted stays the grey it was on the wall.
   const blank = results.fling !== undefined;
   const sleeves = blank ? '#b9b2a3' : basket[1]!;
   const trim = hem ?? (blank ? '#9d968a' : basket[2]!);
-  const accent = stitch ?? (basket[3] === body ? basket[4]! : basket[3]!);
+  const accent = stitch ?? basket[3]!;
 
   const parts = PARTS;
   const grid: (string | null)[] = parts.map((p) => (p === null ? null : p === 'body' ? body : p === 'trim' ? trim : sleeves));
@@ -120,9 +119,9 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
   /** The first row below the words: the pattern bands start there. */
   let free = 25;
   if (big !== null) {
-    // The patch behind them is the colour that was picked for it, or one out of the basket that is not the body's,
-    // and no bigger than the words need.
-    const ground = plaque ?? (basket[5] === body ? basket[6]! : basket[5]!);
+    // The patch behind them is the colour that was picked for it, or its own out of the basket, and no bigger
+    // than the words need.
+    const ground = plaque ?? basket[5]!;
     const wide = Math.max(...big.map((line) => line.length * 8 - 2));
     const left = Math.round(50 - wide / 2) - 2;
     for (let y = 25; y <= 47; y++) for (let x = left; x < left + wide + 4; x++) put(x, y, ground);
@@ -177,7 +176,7 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
   }
 
   // Sleigh slalom: the line that was driven is stitched along the bottom of the body, left to right, back, and
-  // left to right again: ten seconds a pass, each in its own lane. Paint changes the colour of the stitch only.
+  // left to right again: ten seconds a pass, each in its own lane. It starts red; paint changes its colour, and only its.
   if (results.race !== undefined) {
     const { trace, bumps, paints } = results.race;
     const PASS = 100;
@@ -187,13 +186,16 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
       const u = (k % PASS) / (PASS - 1);
       const x = 24 + Math.round((pass % 2 === 0 ? u : 1 - u) * 51);
       const y = 72 - pass * 5 + Math.round(steer * 2);
-      const color = paints.findLast((p) => p.at <= k)?.color ?? accent;
+      const color = paints.findLast((p) => p.at <= k)?.color ?? '#e4002b';
       if (k % PASS === 0) last = null;
       // Joined up with the stitch before, however hard the sleigh swerved.
       for (let row = Math.min(y, last ?? y); row <= Math.max(y, last ?? y) + 1; row++) put(x, row, color);
       last = y;
     });
-    const spots = [[11, 36], [83, 36], [15, 24], [79, 24], [9, 46], [85, 46]] as const;
+    // A patch for every snowman: the first six on the elbows, the rest wherever there is body left.
+    const stray = dice(5);
+    const spots: (readonly [number, number])[] = [[11, 36], [83, 36], [15, 24], [79, 24], [9, 46], [85, 46]];
+    while (spots.length < bumps) spots.push([26 + Math.floor(stray() * 43), 23 + Math.floor(stray() * 47)]);
     spots.slice(0, bumps).forEach(([px, py]) => {
       for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) put(px + x, py + y, (x + y) % 2 === 0 ? '#5b2a2a' : '#c9a27a');
     });
