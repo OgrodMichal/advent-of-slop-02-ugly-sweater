@@ -197,8 +197,9 @@ button:focus-visible,
 
 .tab {
   flex: 1;
-  padding: 0.3rem 0.5rem;
+  padding: 0.3rem 0.2rem;
   border: var(--px) solid var(--cream);
+  font-size: 0.95rem;
   background: transparent;
   color: var(--cream);
   font-weight: 700;

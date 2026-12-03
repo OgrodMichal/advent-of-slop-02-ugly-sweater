@@ -109,16 +109,17 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text 
 };
 
 let chosen = new Set<keyof Results>(['snake', 'pegs', 'run']);
-/** The colours picked for body, hem (with cuffs and collar) and stitching. Null lets the basket of wool decide. */
-const picked: Record<'body' | 'hem' | 'stitch', string | null> = { body: null, hem: null, stitch: null };
+/** The colours picked for body, hem (with cuffs and collar), stitching, and the patch behind the slogan. Null lets the basket of wool decide. */
+const picked: Record<'body' | 'hem' | 'stitch' | 'slogan', string | null> = { body: null, hem: null, stitch: null, slogan: null };
 /** True when the colours are to be won in Paint Fling, before the games, instead of picked. */
 let byFling = false;
 const UNDYED = '#cfc8b8';
 /** The colours as the knitting wants them. */
-const colours = (): { base: string | null; hem: string | null; stitch: string | null } => ({
+const colours = (): { base: string | null; hem: string | null; stitch: string | null; plaque: string | null } => ({
   base: byFling ? UNDYED : picked.body,
   hem: picked.hem,
   stitch: picked.stitch,
+  plaque: picked.slogan,
 });
 /** The basket of wool: decides every colour that nothing else decided. One per sweater, so the previews tell the truth. */
 let seed = Math.floor(Math.random() * 2 ** 31);
@@ -179,7 +180,9 @@ const menu = (): void => {
   const marks: [HTMLElement, () => boolean][] = [];
   const mark = (): void => {
     marks.forEach(([node, on]) => node.setAttribute('aria-pressed', String(on())));
-    knit(look, byFling ? { fling: { dyes: [], misses: 0 } } : {}, seed, { caption: false, ...colours() });
+    // While the slogan's colour is being picked, the sweater shows a slogan to see it on.
+    const sample: Results = part === 'slogan' ? { spell: { shown: ['HO HO', 'HO!'], words: ['HO HO', 'HO!'], wrong: [] } } : {};
+    knit(look, byFling ? { ...sample, fling: { dyes: [], misses: 0 } } : sample, seed, { caption: false, ...colours() });
   };
   const choose = (color: string | null): void => {
     picked[part] = color;
@@ -188,7 +191,7 @@ const menu = (): void => {
   };
 
   const tabs = el('div', 'tabs');
-  for (const [key, text] of [['body', 'Body'], ['hem', 'Hem'], ['stitch', 'Stitch']] as const) {
+  for (const [key, text] of [['body', 'Body'], ['hem', 'Hem'], ['stitch', 'Stitch'], ['slogan', 'Slogan']] as const) {
     const tab = el('button', 'tab', text);
     tab.type = 'button';
     tab.addEventListener('click', () => {

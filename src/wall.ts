@@ -10,6 +10,7 @@ export interface Kept {
   base: string | null;
   hem?: string | null;
   stitch?: string | null;
+  plaque?: string | null;
 }
 
 const KEY = 'ugly-sweater-arcade:made';
@@ -100,7 +101,7 @@ export const hang = (): HTMLElement => {
   for (const sweater of [...kept(), ...several(ON_WALL, invented)]) {
     if (wall.childElementCount >= ON_WALL) break;
     try {
-      knit(full, sweater.results, sweater.seed, { caption: false, base: sweater.base, hem: sweater.hem, stitch: sweater.stitch, bare: true });
+      knit(full, sweater.results, sweater.seed, { caption: false, base: sweater.base, hem: sweater.hem, stitch: sweater.stitch, plaque: sweater.plaque, bare: true });
     } catch {
       // Something kept by an older version of the page that no longer knits: leave it off the wall.
       continue;

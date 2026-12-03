@@ -52,11 +52,13 @@ export interface KnitOptions {
   /** The colour of hem, cuffs and collar, and of the stitching (the zigzag, and the sleigh's line until it meets paint). */
   hem?: string | null;
   stitch?: string | null;
+  /** The colour of the patch behind the slogan. */
+  plaque?: string | null;
   /** True leaves the backdrop off: just the sweater, on nothing. */
   bare?: boolean;
 }
 
-export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, { caption = true, base = null, hem = null, stitch = null, bare = false }: KnitOptions = {}): Knitted => {
+export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, { caption = true, base = null, hem = null, stitch = null, plaque = null, bare = false }: KnitOptions = {}): Knitted => {
   const rnd = seeded(seed);
   // Each sewn-on layer rolls its own dice, so a sweater that grows during a game does not flicker.
   const dice = (layer: number): (() => number) => seeded(seed + layer * 7919);
@@ -118,9 +120,14 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
   /** The first row below the words: the pattern bands start there. */
   let free = 25;
   if (big !== null) {
-    for (let y = 25; y <= 49; y++) for (let x = 25; x <= 74; x++) put(x, y, trim);
-    big.forEach((line, row) => centred(line, 27 + row * 12, 2, inkOn(trim)));
-    free = 51;
+    // The patch behind them is the colour that was picked for it, or one out of the basket that is not the body's,
+    // and no bigger than the words need.
+    const ground = plaque ?? (basket[5] === body ? basket[6]! : basket[5]!);
+    const wide = Math.max(...big.map((line) => line.length * 8 - 2));
+    const left = Math.round(50 - wide / 2) - 2;
+    for (let y = 25; y <= 47; y++) for (let x = left; x < left + wide + 4; x++) put(x, y, ground);
+    big.forEach((line, row) => centred(line, 26 + row * 11, 2, inkOn(ground)));
+    free = 49;
   }
   if (results.run !== undefined) {
     const { stumbles: st, falls: f, bells: b } = results.run;
@@ -147,7 +154,7 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
   // Yarn snake: bands of whatever was eaten, in the order it was eaten.
   if (results.snake !== undefined) {
     const eaten = results.snake.motifs;
-    const tops = free === 25 ? [27, 40, 53] : [51, 63];
+    const tops = free === 25 ? [27, 40, 53] : [49, 61];
     const bands = Math.min(tops.length, Math.ceil(eaten.length / 3));
     for (let b = 0; b < bands; b++) {
       const y0 = tops[b]!;
