@@ -38,7 +38,7 @@ const GAMES: readonly Game[] = [
     name: 'Bauble Drop',
     icon: MOTIFS[1]!,
     adds: 'Pom-poms',
-    how: 'Aim with the mouse or arrow keys, click, tap or press Space to drop. Four balls. Every peg you hit becomes a pom-pom, in that spot, in that colour. Stay off the black lumps of coal: they leave soot stains.',
+    how: 'Aim with the mouse, a finger or the arrow keys, and let go (or press Space) to drop. Four balls. Every peg you hit becomes a pom-pom, in that spot, in that colour. Stay off the black lumps of coal: they leave soot stains.',
     play: async (canvas, results, grow, skip) => {
       const r = (results.pegs = await runGame(canvas, pegs, (now) => ((results.pegs = now), grow()), skip));
       return `${r.hits.length} pom-poms to sew on, ${r.stains.length} soot stains.`;

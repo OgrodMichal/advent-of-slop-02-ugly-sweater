@@ -157,25 +157,30 @@ export const pegs = (): Play<PegResult> => {
     }
   }
   const balls: { x: number; y: number; vx: number; vy: number; color: string; still: number }[] = [];
-  let toDrop = 4;
+  const BALLS = 4;
+  let toDrop = BALLS;
   let aim = W / 2;
+  let drift = 1;
   let sweep = 0;
+  /** The colour of the ball waiting in the dropper: the same one that falls when it is let go. */
+  const waiting = (): string => GARISH[(BALLS - toDrop) % GARISH.length]!;
 
   return {
     update(dt, input) {
+      sweep += dt;
       if (input.pointing) aim = clamp(input.x, 20, W - 20);
-      else {
-        // No pointer: the dropper swings on its own, or follows the arrow keys.
-        if (input.held.has('ArrowLeft') || input.held.has('ArrowRight')) {
-          aim = clamp(aim + (input.held.has('ArrowLeft') ? -260 : 260) * dt, 20, W - 20);
-        } else {
-          sweep += dt;
-          aim = W / 2 + Math.sin(sweep * 1.7) * (W / 2 - 30);
-        }
+      else if (input.held.has('ArrowLeft') || input.held.has('ArrowRight')) {
+        aim = clamp(aim + (input.held.has('ArrowLeft') ? -260 : 260) * dt, 20, W - 20);
+      } else {
+        // No pointer and no keys: the dropper swings on its own, carrying on from wherever it is.
+        aim += drift * 170 * dt;
+        if (aim < 20 || aim > W - 20) [aim, drift] = [clamp(aim, 20, W - 20), -drift];
       }
-      if (input.tapped && toDrop > 0) {
+      // A ball falls when the finger or the mouse button comes up, so on a phone you can drag to aim first.
+      const letGo = input.released || input.typed.includes(' ') || input.typed.includes('Enter');
+      if (letGo && toDrop > 0) {
+        balls.push({ x: aim, y: 70, vx: rand(-20, 20), vy: 0, color: waiting(), still: 0 });
         toDrop--;
-        balls.push({ x: aim, y: 70, vx: rand(-20, 20), vy: 0, color: GARISH[(4 - toDrop) % GARISH.length]!, still: 0 });
       }
       const steps = 4;
       const h = dt / steps;
@@ -250,7 +255,7 @@ export const pegs = (): Play<PegResult> => {
         g.fill();
       }
       if (toDrop > 0) {
-        g.fillStyle = GARISH[(4 - toDrop) % GARISH.length]!;
+        g.fillStyle = waiting();
         g.beginPath();
         g.arc(aim, 70, R, 0, Math.PI * 2);
         g.fill();

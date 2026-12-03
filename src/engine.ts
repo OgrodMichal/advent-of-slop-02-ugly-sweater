@@ -21,6 +21,8 @@ export interface Input {
   clicked: boolean;
   /** True while the mouse button or the finger is down. */
   down: boolean;
+  /** The mouse button or the finger came up since the last frame, at x and y. */
+  released: boolean;
   /** Where the pointer is, in canvas units. */
   x: number;
   y: number;
@@ -65,7 +67,7 @@ export const runGame = <R>(canvas: HTMLCanvasElement, create: () => Play<R>, soF
     if (lo === null) throw new Error('No 2d canvas');
     hud.text = '';
 
-    const input: Input = { held: new Set(), pressed: [], typed: [], tapped: false, clicked: false, down: false, x: W / 2, y: H / 2, pointing: false };
+    const input: Input = { held: new Set(), pressed: [], typed: [], tapped: false, clicked: false, down: false, released: false, x: W / 2, y: H / 2, pointing: false };
     const play = create();
     const stop = new AbortController();
     const on = { signal: stop.signal };
@@ -104,6 +106,7 @@ export const runGame = <R>(canvas: HTMLCanvasElement, create: () => Play<R>, soF
       on,
     );
     const lift = (): void => {
+      if (input.down) input.released = true;
       input.down = false;
       swipeFrom = null;
     };
@@ -144,6 +147,7 @@ export const runGame = <R>(canvas: HTMLCanvasElement, create: () => Play<R>, soF
       input.tapped = false;
       input.typed.length = 0;
       input.clicked = false;
+      input.released = false;
 
       lo.setTransform(PIXEL, 0, 0, PIXEL, 0, 0);
       lo.clearRect(0, 0, W, H);
