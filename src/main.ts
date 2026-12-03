@@ -71,10 +71,10 @@ const GAMES: readonly Game[] = [
     name: 'Stitch the Slogan',
     icon: MOTIFS[4]!,
     adds: 'Cheesy slogan',
-    how: 'Guess the cheesy slogan letter by letter: type, click or tap. It is the only writing the sweater gets. Letters you miss are knitted as question marks, wrong guesses go down the sleeves, and six wrong melts the snowman.',
+    how: 'Guess the cheesy slogan letter by letter: type, click or tap. It is the only writing the sweater gets. Letters you miss are knitted as question marks. There is no limit on wrong guesses, but each one melts the snowman a little and is knitted onto the sweater too.',
     play: async (canvas, results, grow, skip) => {
       const r = (results.spell = await runGame(canvas, spell, (now) => ((results.spell = now), grow()), skip));
-      return `"${r.words.join(' ')}" will read "${r.shown.join(' ')}". ${r.wrong.length} wrong letters for the sleeves.`;
+      return `"${r.words.join(' ')}" will read "${r.shown.join(' ')}". ${r.wrong.length} wrong letters knitted on.`;
     },
   },
 ];
@@ -261,12 +261,15 @@ const menu = (): void => {
   refresh();
 };
 
+/** The order the games are played in: the slogan is spelled before the sleigh stitches over it. */
+const ORDER: (keyof Results)[] = ['snake', 'pegs', 'run', 'spell', 'race'];
+
 /** Waits for a click on a button. */
 const clicked = (button: HTMLButtonElement): Promise<void> => new Promise((resolve) => button.addEventListener('click', () => resolve(), { once: true }));
 
 const session = async (): Promise<void> => {
   document.querySelector('.wall')?.remove();
-  const playing = [...(byFling ? [FLING] : []), ...GAMES.filter((g) => chosen.has(g.id))];
+  const playing = [...(byFling ? [FLING] : []), ...GAMES.filter((g) => chosen.has(g.id)).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))];
   const results: Results = byFling ? { fling: { dyes: [], misses: 0 } } : {};
   const growing = el('figure', 'growing');
   const preview = el('canvas');

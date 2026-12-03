@@ -560,6 +560,7 @@ export const SLOGANS: readonly [string, string][] = [
   ['BIG', 'ELF'],
   ['UGLY', 'INSIDE'],
 ];
+/** Wrong guesses it takes to melt the snowman all the way. Guessing goes on after that. */
 const MAX_WRONG = 6;
 
 export const spell = (): Play<SpellResult> => {
@@ -582,7 +583,8 @@ export const spell = (): Play<SpellResult> => {
       wrong.push(c);
       shake = 0.3;
     }
-    if ([...all].every(has) || wrong.length >= MAX_WRONG) endIn = 1;
+    // No limit on wrong guesses: only the whole slogan, or the clock, ends it.
+    if ([...all].every(has)) endIn = 1;
   };
 
   return {
@@ -607,11 +609,12 @@ export const spell = (): Play<SpellResult> => {
       g.fillRect(0, 0, W, H);
       snow(g, t, 'rgba(255,255,255,.25)');
       // A snowman who melts a little with every wrong letter: hat, arms, nose, head, belly.
-      const left = MAX_WRONG - wrong.length;
+      const melted = Math.min(wrong.length, MAX_WRONG);
+      const left = MAX_WRONG - melted;
       const sx = W / 2 + (shake > 0 ? Math.sin(t * 60) * 4 : 0);
       g.fillStyle = '#bfe3f5';
       g.beginPath();
-      g.ellipse(sx, 186, 46 + wrong.length * 9, 7 + wrong.length, 0, 0, Math.PI * 2);
+      g.ellipse(sx, 186, 46 + melted * 9, 7 + melted, 0, 0, Math.PI * 2);
       g.fill();
       g.fillStyle = '#fff';
       g.beginPath();
@@ -664,7 +667,7 @@ export const spell = (): Play<SpellResult> => {
         g.fill();
         g.globalAlpha = 1;
       });
-      label(g, `Wrong: ${wrong.join(' ') || 'none'}   (${MAX_WRONG - wrong.length} left)`);
+      label(g, `Wrong: ${wrong.join(' ') || 'none'}`);
     },
     sharp(g) {
       g.textAlign = 'center';

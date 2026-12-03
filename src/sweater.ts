@@ -138,15 +138,26 @@ export const knit = (canvas: HTMLCanvasElement, results: Results, seed: number, 
   }
   if (results.spell !== undefined) {
     const { shown, words, wrong } = results.spell;
-    // Every wrong guess is knitted down a sleeve, left and right in turn.
-    wrong.slice(0, 6).forEach((ch, i) => {
+    // Every wrong guess is knitted on as well.
+    // The first six go down the sleeves; any more crowd the rest of the sweater.
+    const astray = dice(6);
+    wrong.forEach((ch, i) => {
+      if (i >= 6) {
+        // Four of each, all over, but never across the slogan itself.
+        for (let copy = 0; copy < 4; copy++) {
+          const [x, y] = [5 + Math.floor(astray() * 85), 13 + Math.floor(astray() * 56)];
+          const onSlogan = x > 16 && x < 78 && y > 14 && y < 48;
+          write(ch, x, onSlogan ? 50 + ((y - 13) % 18) : y, 2, inkOn(x < 24 || x > 75 ? sleeves : body));
+        }
+        return;
+      }
       const x = [18, 13, 9][Math.floor(i / 2)]!;
       write(ch, i % 2 === 0 ? x : GW - 6 - x, 16 + Math.floor(i / 2) * 14, 2, inkOn(sleeves));
     });
     const [said, meant] = [shown.join(' '), words.join(' ')];
     notes.push(
       `Stitch the Slogan: ${said === meant ? `"${meant}" spelled in full` : `"${meant}" came out as "${said}"`}` +
-        (wrong.length > 0 ? `, and the wrong letters (${wrong.join(', ')}) went down the sleeves.` : ', without a single wrong letter.'),
+        (wrong.length > 0 ? `, and the wrong letters (${wrong.join(', ')}) were knitted on too.` : ', without a single wrong letter.'),
     );
   }
 
